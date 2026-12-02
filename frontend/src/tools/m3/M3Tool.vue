@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Blocks, Code, FileJson, LayoutGrid } from '@lucide/vue'
+import { Blocks, Code, FileJson, LayoutGrid, Send } from '@lucide/vue'
 import { ref, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pickFolder } from '../../bridge/client'
+import ApiTab from './ApiTab.vue'
 import EdaTab from './EdaTab.vue'
 import MashupTab from './MashupTab.vue'
 import WidgetsTab from './WidgetsTab.vue'
@@ -14,7 +15,7 @@ const PREFIX = 'tools.m3.'
 const { t } = useI18n()
 const m3 = provideM3()
 
-const TABS = ['eda', 'mashup', 'widgets', 'xtend'] as const
+const TABS = ['eda', 'mashup', 'widgets', 'xtend', 'api'] as const
 type TabId = (typeof TABS)[number]
 
 const ICONS: Record<TabId, Component> = {
@@ -22,6 +23,7 @@ const ICONS: Record<TabId, Component> = {
   mashup: LayoutGrid,
   widgets: Blocks,
   xtend: Code,
+  api: Send,
 }
 
 // Every tab stays mounted (v-show), so switching tabs keeps what was typed and listed.
@@ -87,6 +89,7 @@ async function chooseOutput(): Promise<void> {
       <MashupTab v-show="current === 'mashup'" />
       <WidgetsTab v-show="current === 'widgets'" />
       <XtendTab v-show="current === 'xtend'" />
+      <ApiTab v-show="current === 'api'" />
     </section>
   </div>
 </template>

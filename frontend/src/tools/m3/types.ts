@@ -1,4 +1,4 @@
-export type Target = 'eda' | 'mashup' | 'xtend' | 'workspaces'
+export type Target = 'eda' | 'mashup' | 'xtend' | 'workspaces' | 'api'
 
 export interface Config {
   tenant: string
@@ -83,4 +83,19 @@ export interface XtendHit {
 export interface EdaItem {
   id: string
   fields: Record<string, string>
+}
+
+export interface ApiResult {
+  status: number
+  reason: string
+  elapsed_ms: number
+  content_type: string
+  body: string
+}
+
+export interface ApiField {
+  key: string
+  path: string
+  value: string
+  hint: string
 }

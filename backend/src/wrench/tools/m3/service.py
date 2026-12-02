@@ -1,6 +1,7 @@
-"""Outils M3 : export des EDA, liste des mashups, workspaces et widgets, code XtendM3.
+"""Outils M3 : export des EDA, liste des mashups, workspaces et widgets, code XtendM3,
+appel d'API M3.
 
-Les quatre onglets partagent un profil Edge (la connexion SSO se fait une fois) et un seul
+Les cinq onglets partagent un profil Edge (la connexion SSO se fait une fois) et un seul
 travail de fond à la fois : connexion, export, récupération ou analyse. L'interface interroge
 `get_state` tant qu'un travail tourne.
 """
@@ -16,11 +17,11 @@ from typing import Literal
 from pydantic import BaseModel
 
 from wrench.sdk import ToolContext, ToolError, ToolService, action
-from wrench.tools.m3 import eda, mashup, workspaces, xtend
+from wrench.tools.m3 import api, eda, mashup, workspaces, xtend
 from wrench.tools.m3.session import Session, capture_session, check_tenant
 
-Target = Literal["eda", "mashup", "xtend", "workspaces"]
-TARGETS: tuple[Target, ...] = ("eda", "mashup", "xtend", "workspaces")
+Target = Literal["eda", "mashup", "xtend", "workspaces", "api"]
+TARGETS: tuple[Target, ...] = ("eda", "mashup", "xtend", "workspaces", "api")
 MAX_LOG = 500
 
 
@@ -206,10 +207,11 @@ class M3Service(ToolService):
     @action
     def login(self, target: Target) -> None:
         config = self._config()
-        if target == "eda":
+        if target in ("eda", "api"):
             if not config.eda_base_url:
                 raise ToolError("base_url_required", "M3 URL is required")
-            url, matcher = eda.portal_url(config.eda_base_url), eda.matcher()
+            module = eda if target == "eda" else api
+            url, matcher = module.portal_url(config.eda_base_url), module.matcher()
         else:
             tenant = check_tenant(config.tenant)
             url = {
@@ -366,6 +368,90 @@ class M3Service(ToolService):
         path = self._out("csv") / f"{stem}_{datetime.now():%Y%m%d_%H%M%S}.csv"
         workspaces.write_table_csv(path, header, rows)
         return str(path)
+
+    # --- API M3 --------------------------------------------------------------------
+
+    @action
+    def api_fields(self, body: str) -> list[api.Field]:
+        return api.extract_fields(body)
+
+    @action
+    def api_call(
+        self,
+        path: str,
+        body: str,
+        values: dict[str, str] | None = None,
+        method: Literal["POST", "GET"] = "POST",
+        content_type: str = "application/xml",
+        headers: str = "",
+    ) -> api.ApiResult:
+        extra = api.parse_headers(headers)
+        api.check_path(path)
+        filled = api.fill(body, values or {})
+        return self._guard(
+            "api", lambda s: api.send(s, method, path, filled, content_type.strip(), extra)
+        )
+
+    @action
+    def api_bulk(
+        self,
+        path: str,
+        body: str,
+        csv: str,
+        method: Literal["POST", "GET"] = "POST",
+        content_type: str = "application/xml",
+        headers: str = "",
+    ) -> None:
+        """Un appel par ligne du CSV ; les réponses sont écrites dans un CSV du dossier api."""
+        extra = api.parse_headers(headers)
+        api.check_path(path)
+        columns, rows = api.parse_csv(csv, {f.key for f in api.extract_fields(body)})
+        session = self._session("api")
+        out = self._out("api") / f"api_{datetime.now():%Y%m%d_%H%M%S}.csv"
+
+        def work(job: _Job) -> None:
+            self._update(job, status="working", total=len(rows))
+            results: list[list[str | int]] = []
+            try:
+                for i, row in enumerate(rows, 1):
+                    if job.cancel.is_set():
+                        self._log(job, "cancelled")
+                        break
+                    inputs: list[str | int] = [row.get(c, "") for c in columns]
+                    try:
+                        res = api.send(
+                            session, method, path, api.fill(body, row), content_type.strip(), extra
+                        )
+                    except ToolError as exc:
+                        if exc.code == "session_expired":
+                            self._expired("api")
+                            raise
+                        self._update(job, failed=job.failed + 1)
+                        self._log(job, f"ERR {i}: {exc.message}")
+                        results.append([i, *inputs, "", exc.message])
+                    else:
+                        self._update(
+                            job,
+                            **{
+                                "ok" if res.status < 400 else "failed": (
+                                    job.ok if res.status < 400 else job.failed
+                                )
+                                + 1
+                            },
+                        )
+                        if res.status >= 400:
+                            self._log(job, f"ERR {i}: HTTP {res.status}")
+                        results.append([i, *inputs, res.status, res.body])
+                    self._update(job, done=i)
+            finally:
+                if results:
+                    workspaces.write_table_csv(
+                        out, ["row", *columns, "status", "response"], results
+                    )
+                    self._log(job, f"CSV: {out}")
+            self._update(job, status="finished")
+
+        self._start("api_bulk", work)
 
     # --- Code Xtend ----------------------------------------------------------------
 

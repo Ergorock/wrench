@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countEdas, filterRows, sortRows, toggleAll } from '../src/tools/m3/logic'
+import { countCsvRows, countEdas, filterRows, ipsServicePath, sortRows, toggleAll } from '../src/tools/m3/logic'
 
 describe('filterRows', () => {
   const rows = [{ n: 'Alpha', d: 'first' }, { n: 'Beta', d: 'ALPHA twin' }, { n: 'Gamma', d: '' }]
@@ -37,5 +37,19 @@ describe('toggleAll', () => {
     expect([...toggleAll(all, ['a', 'b'])]).toEqual(['hidden'])
     expect(toggleAll(new Set(['a']), ['a', 'b']).has('b')).toBe(true)
     expect(toggleAll(new Set(), []).size).toBe(0)
+  })
+})
+
+describe('API tab helpers', () => {
+  it('reads the IPS service name from the payload namespace', () => {
+    expect(ipsServicePath('xmlns:add="http://schemas.infor.com/ips/Add_Classe_danger/Add"')).toBe(
+      '/ips/service/Add_Classe_danger',
+    )
+    expect(ipsServicePath('<a/>')).toBeNull()
+  })
+
+  it('counts the CSV data rows after the header', () => {
+    expect(countCsvRows('A;B\n1;2\n\n3;4\n')).toBe(2)
+    expect(countCsvRows('A;B')).toBe(0)
   })
 })

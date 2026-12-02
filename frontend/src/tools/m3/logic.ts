@@ -34,3 +34,14 @@ export function countEdas(text: string): number {
     .filter((id) => id !== '')
   return new Set(ids).size
 }
+
+/** `/ips/service/<Service>` read from the `…/ips/<Service>/<Operation>` namespace of a pasted payload. */
+export function ipsServicePath(xml: string): string | null {
+  const match = /schemas\.infor\.com\/ips\/([^/"'\s]+)\//.exec(xml)
+  return match ? `/ips/service/${match[1]}` : null
+}
+
+/** Data rows of a pasted CSV: non-blank lines after the header. */
+export function countCsvRows(text: string): number {
+  return Math.max(0, text.split(/\r?\n/).filter((l) => l.trim() !== '').length - 1)
+}

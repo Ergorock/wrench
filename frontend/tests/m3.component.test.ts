@@ -20,7 +20,7 @@ function idleState(connected = false): State {
       language: 'FR',
       output_dir: 'C:\\out',
     },
-    connected: { eda: connected, mashup: false, xtend: false, workspaces: false },
+    connected: { eda: connected, mashup: false, xtend: false, workspaces: false, api: false },
     job: {
       kind: null,
       running: false,
@@ -84,10 +84,10 @@ afterEach(() => {
 })
 
 describe('M3Tool', () => {
-  it('shows the four tabs in order and loads the saved settings', async () => {
+  it('shows the five tabs in order and loads the saved settings', async () => {
     await mountTool()
     const labels = [...host.querySelectorAll('[role="tab"]')].map((b) => b.textContent?.trim())
-    expect(labels).toEqual(['EDA export', 'Mashups', 'Workspaces and widgets', 'Xtend code'])
+    expect(labels).toEqual(['EDA export', 'Mashups', 'Workspaces and widgets', 'Xtend code', 'M3 API'])
     expect(host.querySelector<HTMLInputElement>('input')?.value).toBe('TEN_TST')
   })
 

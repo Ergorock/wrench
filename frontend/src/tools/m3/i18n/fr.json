@@ -1,11 +1,12 @@
 {
   "name": "Outils M3",
-  "description": "Export des EDA, liste des mashups, workspaces et widgets Ming.le, recherche dans le code XtendM3.",
+  "description": "Export des EDA, liste des mashups, workspaces et widgets Ming.le, recherche dans le code XtendM3, appel d’API M3.",
   "tabs": {
     "eda": "Export EDA",
     "mashup": "Mashups",
     "widgets": "Workspaces et widgets",
-    "xtend": "Code Xtend"
+    "xtend": "Code Xtend",
+    "api": "API M3"
   },
   "tenant": "Tenant",
   "outputDir": "Dossier de travail (exports, code récupéré)",
@@ -27,7 +28,8 @@
       "eda": "Ouvre Edge sur l’URL M3 ci-dessus.",
       "mashup": "Ouvre Edge sur H5 Administration du tenant.",
       "xtend": "Ouvre Edge sur l’administration XtendM3 du tenant.",
-      "workspaces": "Ouvre Edge sur le portail Ming.le du tenant."
+      "workspaces": "Ouvre Edge sur le portail Ming.le du tenant.",
+      "api": "Ouvre Edge sur l’administration Foundation de l’URL M3 ci-dessus."
     }
   },
   "job": {
@@ -138,16 +140,45 @@
     "token_required": "Collez le jeton de session.",
     "unknown_file": "Ce fichier de code est introuvable.",
     "empty_query": "Saisissez un texte à rechercher.",
-    "invalid_regex": "Expression régulière invalide."
+    "invalid_regex": "Expression régulière invalide.",
+    "invalid_path": "Chemin invalide : il doit commencer par un seul « / ».",
+    "invalid_header": "En-tête invalide : utilisez « Nom: valeur ».",
+    "invalid_xml": "Le payload n’est pas un XML valide.",
+    "unknown_field": "Champ inconnu dans le payload.",
+    "empty_csv": "Le CSV doit contenir une ligne d’en-tête et au moins une ligne de données.",
+    "unknown_column": "Colonne du CSV absente du payload."
   },
   "tabHelp": {
     "eda": "Exporte la définition de chaque EDA en JSON.",
     "mashup": "Liste les apps (mashups) du tenant, avec filtre et tri.",
     "widgets": "Recense les widgets utilisés dans les workspaces et insights.",
-    "xtend": "Récupère le code Groovy d’XtendM3 puis le parcourt hors ligne."
+    "xtend": "Récupère le code Groovy d’XtendM3 puis le parcourt hors ligne.",
+    "api": "Appelle une API M3 (service IPS SOAP/XML) avec la session Edge."
   },
   "csv": {
     "export": "Exporter en CSV",
     "saved": "CSV enregistré : {path}"
+  },
+  "api": {
+    "path": "Chemin",
+    "method": "Méthode",
+    "contentType": "Content-Type",
+    "headers": "En-têtes supplémentaires (un « Nom: valeur » par ligne, ex. fnd-csrf-token si le serveur l’exige)",
+    "body": "Payload XML (collez l’exemple de la requête)",
+    "send": "Envoyer",
+    "response": "Réponse",
+    "status": "Statut",
+    "elapsed": "{ms} ms",
+    "empty": "Aucune réponse pour le moment.",
+    "bodyPlaceholder": "<soapenv:Envelope …>",
+    "fields": "Champs variables ({count})",
+    "noFields": "Collez un payload XML : ses éléments feuilles deviennent des champs à saisir. Un champ laissé vide n’est pas envoyé.",
+    "template": "Générer le modèle CSV",
+    "templateSaved": "Modèle enregistré : {path}",
+    "bulk": "Exécution en masse",
+    "bulkHelp": "Collez un CSV (séparateur « ; », tabulation ou « , ») dont la première ligne donne les noms des champs ci-dessus, ou chargez un fichier. Un appel est lancé par ligne ; les réponses sont écrites dans {dir}\u0007pi.",
+    "loadFile": "Charger un CSV…",
+    "csvPlaceholder": "DangerClass;Name\nA;Inflammable",
+    "runBulk": "Lancer {count} appels"
   }
 }

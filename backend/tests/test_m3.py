@@ -5,12 +5,13 @@ import logging
 import time
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
 from wrench.sdk import ToolContext, ToolError, ToolStorage
-from wrench.tools.m3 import eda, http, mashup, workspaces, xtend
+from wrench.tools.m3 import api, eda, http, mashup, workspaces, xtend
 from wrench.tools.m3.service import M3Service
 from wrench.tools.m3.session import RequestMatcher, Session
 
@@ -426,3 +427,72 @@ def test_workspace_analysis_exports_one_by_one_and_reports_empty_ones(svc: M3Ser
     assert (job["ok"], job["failed"], job["done"], job["total"]) == (1, 1, 2, 2)
     assert any(line.startswith("0 widget 2") for line in job["log"])
     assert svc.invoke("ws_result", {})["totals"][0]["count"] == 3
+
+
+# --- API M3 -------------------------------------------------------------------------------
+
+PAYLOAD = """<?xml version="1.0" encoding="UTF-8"?>
+<S:Envelope xmlns:S="http://schemas.xmlsoap.org/soap/envelope/" xmlns:a="http://x/ips/Svc/Add">
+  <S:Header><c:lws xmlns:c="http://c"><!--Optional:--><c:company>decimal(3,0)</c:company></c:lws></S:Header>
+  <S:Body><a:Add><a:CRS><a:Name>string(15)</a:Name><a:Desc>keep</a:Desc></a:CRS></a:Add></S:Body>
+</S:Envelope>"""
+
+
+def test_api_fields_use_placeholders_as_hints():
+    fields = api.extract_fields(PAYLOAD)
+    assert [(f.key, f.value, f.hint) for f in fields] == [
+        ("company", "", "decimal(3,0)"),
+        ("Name", "", "string(15)"),
+        ("Desc", "keep", ""),
+    ]
+    assert api.extract_fields('{"a": 1}') == []
+    with pytest.raises(ToolError) as e:
+        api.extract_fields("<a>")
+    assert e.value.code == "invalid_xml"
+
+
+def test_api_fill_sets_escapes_and_omits_empty_fields():
+    out = api.fill(PAYLOAD, {"Name": "A&B", "company": ""})
+    assert "<a:Name>A&amp;B</a:Name>" in out
+    assert "company" not in out and "<a:Desc>keep</a:Desc>" in out
+    assert "string(15)" not in api.fill(PAYLOAD, {})
+    with pytest.raises(ToolError) as e:
+        api.fill(PAYLOAD, {"Nope": "x"})
+    assert e.value.code == "unknown_field"
+
+
+def test_api_csv_and_path_checks():
+    header, rows = api.parse_csv("\ufeffName,Desc\nA,b\n\nC,d\n", {"Name", "Desc"})
+    assert header == ["Name", "Desc"] and rows == [
+        {"Name": "A", "Desc": "b"},
+        {"Name": "C", "Desc": "d"},
+    ]
+    with pytest.raises(ToolError) as e:
+        api.parse_csv("Zzz\n1\n", {"Name"})
+    assert e.value.code == "unknown_column"
+    for bad in ("ips/x", "//evil.com/x", "/a://b"):
+        with pytest.raises(ToolError):
+            api.check_path(bad)
+    assert api.parse_headers("fnd-csrf-token: abc\nCookie: x") == {"fnd-csrf-token": "abc"}
+
+
+def test_api_bulk_calls_once_per_row_and_writes_results(
+    svc: M3Service, monkeypatch, tmp_path: Path
+):
+    svc._sessions["api"] = Session("https://h", {}, {})
+    sent = []
+
+    def fake_request(method, url, **kwargs):
+        sent.append((url, kwargs["data"].decode()))
+        status = 500 if len(sent) == 2 else 200
+        return SimpleNamespace(
+            status_code=status, reason="", headers={"Content-Type": "text/xml"}, text="<ok/>"
+        )
+
+    monkeypatch.setattr("wrench.tools.m3.api.requests.request", fake_request)
+    svc.invoke("api_bulk", {"path": "/ips/service/Svc", "body": PAYLOAD, "csv": "Name\nA\nB\n"})
+    job = wait_idle(svc)
+    assert (job["ok"], job["failed"], job["done"]) == (1, 1, 2)
+    assert sent[0][0] == "https://h/ips/service/Svc" and "<a:Name>A</a:Name>" in sent[0][1]
+    files = list((tmp_path / "out" / "api").glob("api_*.csv"))
+    assert len(files) == 1 and "B" in files[0].read_text(encoding="utf-8-sig")

@@ -1,11 +1,12 @@
 {
   "name": "M3 tools",
-  "description": "Export EDAs, list mashups, Ming.le workspaces and widgets, search XtendM3 code.",
+  "description": "Export EDAs, list mashups, Ming.le workspaces and widgets, search XtendM3 code, call an M3 API.",
   "tabs": {
     "eda": "EDA export",
     "mashup": "Mashups",
     "widgets": "Workspaces and widgets",
-    "xtend": "Xtend code"
+    "xtend": "Xtend code",
+    "api": "M3 API"
   },
   "tenant": "Tenant",
   "outputDir": "Working folder (exports, fetched code)",
@@ -27,7 +28,8 @@
       "eda": "Opens Edge on the M3 URL above.",
       "mashup": "Opens Edge on the tenant’s H5 Administration.",
       "xtend": "Opens Edge on the tenant’s XtendM3 administration.",
-      "workspaces": "Opens Edge on the tenant’s Ming.le portal."
+      "workspaces": "Opens Edge on the tenant’s Ming.le portal.",
+      "api": "Opens Edge on the Foundation administration of the M3 URL above."
     }
   },
   "job": {
@@ -138,16 +140,45 @@
     "token_required": "Paste the session token.",
     "unknown_file": "This code file cannot be found.",
     "empty_query": "Enter some text to search for.",
-    "invalid_regex": "Invalid regular expression."
+    "invalid_regex": "Invalid regular expression.",
+    "invalid_path": "Invalid path: it must start with a single “/”.",
+    "invalid_header": "Invalid header: use “Name: value”.",
+    "invalid_xml": "The payload is not valid XML.",
+    "unknown_field": "Unknown field in the payload.",
+    "empty_csv": "The CSV needs a header line and at least one data row.",
+    "unknown_column": "CSV column not found in the payload."
   },
   "tabHelp": {
     "eda": "Exports each EDA definition as JSON.",
     "mashup": "Lists the tenant’s apps (mashups), with filter and sort.",
     "widgets": "Counts the widgets used in workspaces and insights.",
-    "xtend": "Fetches the XtendM3 Groovy code, then browses it offline."
+    "xtend": "Fetches the XtendM3 Groovy code, then browses it offline.",
+    "api": "Calls an M3 API (IPS SOAP/XML service) with the Edge session."
   },
   "csv": {
     "export": "Export as CSV",
     "saved": "CSV saved: {path}"
+  },
+  "api": {
+    "path": "Path",
+    "method": "Method",
+    "contentType": "Content-Type",
+    "headers": "Extra headers (one “Name: value” per line, e.g. fnd-csrf-token if the server requires it)",
+    "body": "XML payload (paste the sample request)",
+    "send": "Send",
+    "response": "Response",
+    "status": "Status",
+    "elapsed": "{ms} ms",
+    "empty": "No response yet.",
+    "bodyPlaceholder": "<soapenv:Envelope …>",
+    "fields": "Variable fields ({count})",
+    "noFields": "Paste an XML payload: its leaf elements become fields to fill in. An empty field is not sent.",
+    "template": "Generate CSV template",
+    "templateSaved": "Template saved: {path}",
+    "bulk": "Bulk run",
+    "bulkHelp": "Paste a CSV (“;”, tab or “,” separator) whose first line gives the field names above, or load a file. One call is made per row; responses are written to {dir}\u0007pi.",
+    "loadFile": "Load a CSV…",
+    "csvPlaceholder": "DangerClass;Name\nA;Flammable",
+    "runBulk": "Run {count} calls"
   }
 }
