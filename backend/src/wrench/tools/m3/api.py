@@ -61,8 +61,8 @@ def _leaves(dom: minidom.Document) -> list[tuple[str, minidom.Element]]:
 
 
 def _text(el: minidom.Element) -> str:
-    kinds = (el.TEXT_NODE, el.CDATA_SECTION_NODE)
-    return "".join(c.data for c in el.childNodes if c.nodeType in kinds)
+    # CDATASection hérite de Text : un seul isinstance couvre les deux.
+    return "".join(c.data for c in el.childNodes if isinstance(c, minidom.Text))
 
 
 def extract_fields(body: str) -> list[Field]:
@@ -96,13 +96,17 @@ def fill(body: str, values: dict[str, str]) -> str:
     for key, el in leaves.items():
         value = values.get(key, _text(el))
         if value == "" or (key not in values and _PLACEHOLDER.fullmatch(value.strip())):
-            if el.parentNode is not dom:
-                el.parentNode.removeChild(el)
+            parent = el.parentNode
+            if parent is not None and parent is not dom:
+                parent.removeChild(el)
         elif key in values:
             while el.firstChild is not None:
                 el.removeChild(el.firstChild)
             el.appendChild(dom.createTextNode(value))
-    return dom.documentElement.toxml()
+    root = dom.documentElement
+    if root is None:
+        raise ToolError("invalid_xml", "Invalid XML: no root element")
+    return root.toxml()
 
 
 def parse_csv(text: str, keys: set[str]) -> tuple[list[str], list[dict[str, str]]]:
