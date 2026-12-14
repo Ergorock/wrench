@@ -1,4 +1,4 @@
-"""Appel d'une API M3 (service IPS SOAP/XML ou REST) avec la session Foundation."""
+"""Appel d'un service IPS M3 (SOAP/XML ou REST) avec la session Foundation."""
 
 import csv
 import json
@@ -15,7 +15,7 @@ from wrench.tools.m3.session import USER_AGENT, RequestMatcher, Session
 
 PORTAL_PATH = "/foundation-admin-ui/"
 DEFAULT_PATH = "/ips/service/"
-MARKER = PORTAL_PATH
+CSRF_HEADER = "fnd-csrf-token"
 # Gérés par la session ou par `requests` : l'utilisateur ne peut pas les forcer.
 _RESERVED = {"cookie", "host", "content-length"}
 # Valeur type d'un payload généré (SoapUI…) : `string(4)`, `decimal(3,0)`, `boolean`.
@@ -124,7 +124,8 @@ def portal_url(base_url: str) -> str:
 
 
 def matcher() -> RequestMatcher:
-    return RequestMatcher(MARKER)
+    # Seule une requête de l'interface connectée porte le jeton : la mire de connexion n'en a pas.
+    return RequestMatcher("", CSRF_HEADER)
 
 
 def check_path(path: str) -> str:

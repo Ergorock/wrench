@@ -87,7 +87,7 @@ describe('M3Tool', () => {
   it('shows the five tabs in order and loads the saved settings', async () => {
     await mountTool()
     const labels = [...host.querySelectorAll('[role="tab"]')].map((b) => b.textContent?.trim())
-    expect(labels).toEqual(['EDA export', 'Mashups', 'Workspaces and widgets', 'Xtend code', 'M3 API'])
+    expect(labels).toEqual(['EDA export', 'Mashups', 'Workspaces and widgets', 'Xtend code', 'IPS'])
     expect(host.querySelector<HTMLInputElement>('input')?.value).toBe('TEN_TST')
   })
 

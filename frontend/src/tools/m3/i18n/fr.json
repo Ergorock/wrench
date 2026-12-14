@@ -1,12 +1,12 @@
 {
   "name": "Outils M3",
-  "description": "Export des EDA, liste des mashups, workspaces et widgets Ming.le, recherche dans le code XtendM3, appel d’API M3.",
+  "description": "Export des EDA, liste des mashups, workspaces et widgets Ming.le, recherche dans le code XtendM3, appel de services IPS.",
   "tabs": {
     "eda": "Export EDA",
     "mashup": "Mashups",
     "widgets": "Workspaces et widgets",
     "xtend": "Code Xtend",
-    "api": "API M3"
+    "api": "IPS"
   },
   "tenant": "Tenant",
   "outputDir": "Dossier de travail (exports, code récupéré)",
@@ -29,7 +29,7 @@
       "mashup": "Ouvre Edge sur H5 Administration du tenant.",
       "xtend": "Ouvre Edge sur l’administration XtendM3 du tenant.",
       "workspaces": "Ouvre Edge sur le portail Ming.le du tenant.",
-      "api": "Ouvre Edge sur l’administration Foundation de l’URL M3 ci-dessus."
+      "api": "Ouvre Edge sur l’administration Foundation : connectez-vous, puis ouvrez une page pour que le jeton soit capturé."
     }
   },
   "job": {
@@ -153,7 +153,7 @@
     "mashup": "Liste les apps (mashups) du tenant, avec filtre et tri.",
     "widgets": "Recense les widgets utilisés dans les workspaces et insights.",
     "xtend": "Récupère le code Groovy d’XtendM3 puis le parcourt hors ligne.",
-    "api": "Appelle une API M3 (service IPS SOAP/XML) avec la session Edge."
+    "api": "Appelle un service IPS M3 (SOAP/XML) avec la session Edge."
   },
   "csv": {
     "export": "Exporter en CSV",
@@ -163,7 +163,7 @@
     "path": "Chemin",
     "method": "Méthode",
     "contentType": "Content-Type",
-    "headers": "En-têtes supplémentaires (un « Nom: valeur » par ligne, ex. fnd-csrf-token si le serveur l’exige)",
+    "headers": "En-têtes supplémentaires (un « Nom: valeur » par ligne ; le jeton fnd-csrf-token est ajouté automatiquement)",
     "body": "Payload XML (collez l’exemple de la requête)",
     "send": "Envoyer",
     "response": "Réponse",
