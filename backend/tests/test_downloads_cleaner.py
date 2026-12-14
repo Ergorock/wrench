@@ -114,9 +114,7 @@ def test_missing_folder_and_drive_root_are_refused(svc, folder):
 def test_send_to_trash_recycles_only_selected_files(svc, folder, trashed):
     make_file(folder, "a.zip")
     make_file(folder, "b.zip")
-    applied = svc.invoke(
-        "send_to_trash", {"filters": filters(folder), "names": ["a.zip"]}
-    )
+    applied = svc.invoke("send_to_trash", {"filters": filters(folder), "names": ["a.zip"]})
     assert applied == {"removed": ["a.zip"], "failed": []}
     assert trashed == [str(folder / "a.zip")]
 

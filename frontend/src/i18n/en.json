@@ -2,6 +2,9 @@
   "app": { "name": "Wrench" },
   "common": { "close": "Close" },
   "nav": {
+    "search": "Search…",
+    "recents": "Recent",
+    "noResults": "No tool found",
     "favorites": "Favorites",
     "settings": "Settings",
     "collapse": "Collapse menu",
@@ -13,7 +16,8 @@
     "system": "System",
     "productivity": "Productivity",
     "development": "Development",
-    "files": "Files"
+    "files": "Files",
+    "m3": "M3"
   },
   "home": {
     "title": "Welcome to Wrench",
